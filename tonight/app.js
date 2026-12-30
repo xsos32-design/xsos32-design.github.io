@@ -50,8 +50,9 @@ function pd(s){var a=s.split('-').map(Number);return new Date(a[0],a[1]-1,a[2])}
 function addM(d,n){var r=new Date(d.getFullYear(),d.getMonth()+n,d.getDate());if(r.getDate()!==d.getDate())r.setDate(0);return r}
 function addD(d,n){return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n)}
 function key(l){return l.code||l.name}
-function pull(l,A){if(l.cat!=='07')return null;var s=/godiva|lindt|lindor|nuxor|瑞士蓮/i.test((l.brand||'')+l.name)||l.sl==='7'||(l.sl!=='8'&&A.some(function(x){return x.sl==='7'&&key(x)===key(l)}));return addD(pd(l.exp),s?-15:-30)}
-function ask(l){if(pd(l.exp)<=T)return null;for(var k=1;k<=3;k++){var e=addM(pd(l.exp),-k);if(T>=addD(e,-7))return l.apply&&l.apply[k]?null:{l:l,k:k,by:e,late:T>=e}}return null}
+function g07(l){return l.cat==='07'&&/godiva|lindt|lindor|nuxor|瑞士蓮/i.test((l.brand||'')+l.name)}
+function pull(l,A){if(l.cat!=='07')return null;var s=g07(l)||l.sl==='7'||(l.sl!=='8'&&A.some(function(x){return x.sl==='7'&&key(x)===key(l)}));return addD(pd(l.exp),s?-15:-30)}
+function ask(l){if(pd(l.exp)<=T)return null;for(var k=1;k<=(g07(l)?1:3);k++){var e=addM(pd(l.exp),-k);if(T>=addD(e,-7))return l.apply&&l.apply[k]?null:{l:l,k:k,by:e,late:T>=e}}return null}
 function lots(A,old){
  var now=[],late=[],down=[];A.forEach(function(l){if(!(l.qty>0)||l.pulled||!l.exp)return;var a=ask(l);if(a)(a.late?late:now).push(a);var p=pull(l,A);if(pd(l.exp)<=T||(p&&T>=p))down.push({l:l,by:p||pd(l.exp)})});
  function st(a){return ['2140','2153'].map(function(s){var n=a.filter(function(x){return x.l.store===s}).length;return n?s+' 店 '+n+' 批':''}).filter(Boolean).join('、')}
