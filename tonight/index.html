@@ -57,6 +57,12 @@ h1{font-size:30px;line-height:1.2;margin:0;font-weight:800;letter-spacing:.04em}
 .warn{color:var(--red)}.ok{color:var(--green)}
 h3{font-size:16px;margin:14px 0 4px;color:var(--ink)}
 h2{font-size:19px;margin:26px 0 8px;font-weight:800}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:26px 0 8px}.hd h2{margin:0;white-space:nowrap}
+.seg{display:flex;flex:none;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:none;min-height:44px;padding:0 13px;font-size:15px;font-weight:600;color:var(--ink2);white-space:nowrap;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg b{font-weight:800;margin-left:5px;font-variant-numeric:tabular-nums}
+.mineof{margin:0 0 8px;font-size:15px;color:var(--ink2);line-height:1.5}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;margin:10px 0 0;overflow:hidden}
 .card>*+*{border-top:1px solid var(--line)}
 .non{display:block;padding:12px 16px 13px;text-decoration:none}
@@ -100,7 +106,8 @@ h2+h3.gp{margin-top:4px}
 <div class="ask" id="ask"><div>選你的名字<small>站位和業績會出現在這裡</small></div><select id="who" aria-label="選你的名字"><option value="">選名字</option></select></div>
 <section class="post" id="post" aria-label="今晚站位" hidden><div class="lab" id="plab">你的站位</div><div class="code" id="code">讀取中</div><ul class="nx" id="nx" hidden></ul></section>
 <section class="card" id="non" aria-label="非菸業績" hidden><a class="non" href="/quest/"><div class="ln"><span class="lab" id="slab">非菸月底還差</span><span class="big" id="s1">…</span></div><div class="bar" id="sb" hidden><i></i></div><div class="sub" id="s2"></div></a></section>
-<h2>屆期商品</h2>
+<div class="hd"><h2>屆期商品</h2><div class="seg" id="eseg" role="group" aria-label="看誰負責的" hidden></div></div>
+<p class="mineof" id="eof" hidden></p>
 <section class="card" id="elist" aria-label="屆期商品"><p class="none" style="padding:14px 16px;margin:0">讀取中</p></section>
 <h2>工具</h2>
 <div id="tl"></div>
@@ -108,6 +115,6 @@ h2+h3.gp{margin-top:4px}
 <div class="card" id="ev"><p class="none" style="padding:14px 16px;margin:0">讀取中</p></div>
 <a class="go" href="/promotion/calendar.html">看整個月的活動月曆</a>
 </main>
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>

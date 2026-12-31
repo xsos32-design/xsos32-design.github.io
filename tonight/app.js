@@ -45,7 +45,7 @@ function post(){
   if(c==null){$('nx').hidden=true;return}
   return Promise.all([1,2,3].map(function(i){var d=shift(i);return month(ym(d)).then(function(m){var x=code(m,d);return '<li>'+(i===1?'明天':'週'+WD[d.getDay()])+' '+md(d)+'<b>'+esc(x==null?'還沒排':say(x))+'</b></li>'})})).then(function(a){$('nx').innerHTML=a.join('');$('nx').hidden=false})
  })}
-$('who').onchange=function(){ME=this.value;set('rc_myname',ME);post();sales()};
+$('who').onchange=function(){ME=this.value;set('rc_myname',ME);post();sales();lots()};
 function again(el,t){var b=document.createElement('button');b.type='button';b.className='again';b.textContent=t;b.onclick=function(){location.reload()};el.textContent='';el.appendChild(b)}
 
 /* ── 屆期條碼：規則和點名的「屆期提醒」（rollcall/expday.js）一樣，那邊改了這裡也要改 ── */
@@ -56,11 +56,21 @@ function key(l){return l.code||l.name}
 function g07(l){return l.cat==='07'&&/godiva|lindt|lindor|nuxor|瑞士蓮/i.test((l.brand||'')+l.name)}
 function pull(l,A){if(l.cat!=='07')return null;var s=g07(l)||l.sl==='7'||(l.sl!=='8'&&A.some(function(x){return x.sl==='7'&&key(x)===key(l)}));return addD(pd(l.exp),s?-15:-30)}
 function ask(l){if(pd(l.exp)<=T)return null;for(var k=1;k<=(g07(l)?1:3);k++){var e=addM(pd(l.exp),-k);if(T>=addD(e,-7))return l.apply&&l.apply[k]?null:{l:l,k:k,by:e,late:T>=e}}return null}
+/* 我負責的：誰管哪個品牌只看 rollcall/staff.js；看全部還是只看自己的，手機會記住 */
+var LA=null,LOLD=false,MINE=get('tn_exp_mine')==='1';
+function duty(){var n=ME.split('|')[1],S=window.STAFF;return n&&S&&S.dutyOf?S.dutyOf(n):[]}
+function own(l){return duty().some(function(d){return window.STAFF.hit(d,l)})}
+$('eseg').onclick=function(e){var b=e.target.closest('button');if(!b)return;MINE=b.dataset.m==='1';set('tn_exp_mine',MINE?'1':'0');lots()};
 function lots(A,old){
- var now=[],late=[],down=[];A.forEach(function(l){if(!(l.qty>0)||l.pulled||!l.exp)return;var a=ask(l);if(a)(a.late?late:now).push(a);var p=pull(l,A);if(pd(l.exp)<=T||(p&&T>=p))down.push({l:l,by:p||pd(l.exp)})});
+ if(A){LA=A;LOLD=!!old}else{if(!LA)return;A=LA;old=LOLD}
+ var D=duty(),me=MINE&&D.length>0,cnt=[0,0],keep=[];
+ var now=[],late=[],down=[];A.forEach(function(l){if(!(l.qty>0)||l.pulled||!l.exp)return;var m=D.length>0&&own(l),a0=ask(l),p0=pull(l,A),d0=pd(l.exp)<=T||(p0&&T>=p0),n0=(a0?1:0)+(d0?1:0);cnt[0]+=n0;if(m)cnt[1]+=n0;
+  if(me&&!m)return;if(me&&!n0)keep.push({l:l,by:pd(l.exp)});var a=ask(l);if(a)(a.late?late:now).push(a);var p=pull(l,A);if(pd(l.exp)<=T||(p&&T>=p))down.push({l:l,by:p||pd(l.exp)})});
  function st(a){return ['2140','2153'].map(function(s){var n=a.filter(function(x){return x.l.store===s}).length;return n?s+' 店 '+n+' 批':''}).filter(Boolean).join('、')}
  function row(t,a,by,cl,last){if(!a.length)return '';a.sort(function(x,y){return x.by-y.by});return '<details><summary><span class="n '+cl+'">'+a.length+'</span><span class="x">'+t+(last?'，'+md(a[0].by)+' 前':'')+'<span class="t">'+st(a)+'</span></span></summary><div class="in">'+a.slice(0,60).map(function(x){return '<div class="lot"><span><b>'+esc(x.l.name)+'</b>'+esc(x.l.store||'')+' 店，效期 '+esc(x.l.exp.replace(/-/g,'/'))+'，'+x.l.qty+' 個</span><em>'+by(x)+'</em></div>'}).join('')+'<a class="go" href="/rollcall/">到點名的「屆期提醒」打勾</a></div></details>'}
- $('elist').innerHTML=(row('該下架',down,function(x){return md(x.by)+' 起'},'r')+row('要申請屆期條碼',now,function(x){return md(x.by)+' 前'},'',1)+row('過了申請期限、還沒按已申請',late,function(x){return md(x.by)+' 截止'},'g')||'<div class="good">今晚沒有要處理的</div>')+(old?'<p class="none" style="padding:10px 16px;margin:0">連不上屆期表，這是上次讀到的</p>':'');
+ $('eseg').hidden=!D.length;$('eseg').innerHTML=[[1,'我負責的'],[0,'全部']].map(function(x){return '<button type="button" data-m="'+x[0]+'" aria-pressed="'+(me===!!x[0])+'">'+x[1]+'<b>'+cnt[x[0]]+'</b></button>'}).join('');
+ $('eof').hidden=!me;$('eof').textContent=me?'你負責：'+D.map(function(d){return d[2]}).join('、'):'';
+ $('elist').innerHTML=(row('該下架',down,function(x){return md(x.by)+' 起'},'r')+row('要申請屆期條碼',now,function(x){return md(x.by)+' 前'},'',1)+row('過了申請期限、還沒按已申請',late,function(x){return md(x.by)+' 截止'},'g')||'<div class="good">'+(me?(keep.length?'你負責的，今晚沒有要處理的':'屆期表上沒有你負責的商品'):'今晚沒有要處理的')+'</div>')+(keep.length?row('還沒到時間',keep,function(x){return '還有 '+Math.round((x.by-T)/864e5)+' 天'},'g'):'')+(old?'<p class="none" style="padding:10px 16px;margin:0">連不上屆期表，這是上次讀到的</p>':'');
 }
 function expiry(){
  return text('/rollcall/expday.js').then(function(h){var m=h.match(/var API="([^"]+)"/);return fetch(m[1]+'&t='+Date.now())}).then(function(r){return r.json()}).then(function(j){if(!j.ok)throw 0;set('rc_exp',JSON.stringify(j.lots));lots(j.lots)})
@@ -108,7 +118,7 @@ var TOOLS=[
 ['練習',[['打單模擬','sim','/job/sim.html'],['評鑑備考','ping','/pingjian/'],['看圖記憶','memo','/dutyliquorwiki/memo.html'],['影片教室','video','/dutyliquorwiki/video.html']]]];
 function tools(){$('tl').innerHTML=TOOLS.map(function(g){return '<h3 class="gp">'+g[0]+'</h3><div class="tools">'+g[1].map(function(t){return '<a href="'+t[2]+'"><img src="ic/'+t[1]+'.webp" alt="" width="62" height="62">'+t[0]+'</a>'}).join('')+'</div>'}).join('')}
 
-tools();post().then(sales,sales);expiry();events();
+tools();post().then(function(){lots();return sales()},sales);expiry();events();script('/rollcall/staff.js?t='+Math.floor(Date.now()/6e5)).then(function(){lots()},function(){});
 /* 從背景切回來：換日或超過 10 分鐘就重讀 */
 var AT=Date.now();document.addEventListener('visibilitychange',function(){if(!document.hidden&&(+shift()!==+T||Date.now()-AT>6e5))location.reload()});
 window.addEventListener('pageshow',function(e){if(e.persisted){ME=get('rc_myname')||'';post().then(sales,sales);expiry()}});
